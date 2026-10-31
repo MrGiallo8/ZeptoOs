@@ -34,9 +34,16 @@ void read_sector_ata(uint32_t lba, uint8_t *buff){
     outb(0x1F5, (uint8_t)(lba >> 16));
     outb(0x1F7, 0x20);
 
+    int timeout = 100000;
     while(!(inb(0x1F7) & 0x08)){
-        //
-    } insw(0x1F0, buff, 256);
+        cpu_relax();
+
+        timeout--;
+        if (timeout == 0) {
+            break;
+        }
+    }
+    insw(0x1F0, buff, 256);
 }
 
 void write_sector_ata(uint32_t lba, const uint8_t *buff){
@@ -51,9 +58,11 @@ void write_sector_ata(uint32_t lba, const uint8_t *buff){
     for (int t = 0; t < 1000000; t++) {
         s = inb(0x1F7);
         if (!(s & 0x80) && (s & 0x08)) break;
+
+        __asm__ volatile("hlt");
     }
     if (!(s & 0x08)) {
-        write("ATA timeout, status=%d\n", s);   // se esce 0xFF = nessun disco, 0x01/0x21 = errore
+        write("ATA timeout, status=%d\n", s);   
         return;
     }
     outsw(0x1F0, buff, 256);

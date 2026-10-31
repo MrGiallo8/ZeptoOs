@@ -29,17 +29,18 @@ static inline void outb(uint16_t p, uint8_t v) {
 // ------------ Keymaps ------------
 static const char km_norm[128] = {
     0,27,'1','2','3','4','5','6','7','8','9','0','\'','^',8,9,
-    'q','w','e','r','t','y','u','i','o','p','[',']',13,0,
-    'a','s','d','f','g','h','j','k','l','\\','|','`',0,'<',
+    'q','w','e','r','t','y','u','i','o','p','[','+',13,0,
+    'a','s','d','f','g','h','j','k','l','\\','|','+',0,'<',
     'z','x','c','v','b','n','m',',','.','-',0,'*',0,' ',
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 };
+
 // per maiuscolo
 static const char km_shft[128] = {
     0,27,'!','"','£','$','%','&','/','(',')','=','?','^',8,9,
-    'Q','W','E','R','T','Y','U','I','O','P','{','}',13,0,
+    'Q','W','E','R','T','Y','U','I','O','P',']','*',13,0,
     'A','S','D','F','G','H','J','K','L','@','#','~',0,'>',
     'Z','X','C','V','B','N','M',';',':','_',0,'*',0,' ',
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
@@ -56,6 +57,7 @@ static inline uint8_t kb_scan(void)   { while(!kb_ready()); return inb(KB_DATA);
 
 char kb_getchar(void) {
     for(;;) {
+        __asm__ volatile("hlt");
         uint8_t sc = kb_scan();
         switch(sc) {
             case 0x2A: case 0x36: kb_shift=1; continue;  
@@ -74,6 +76,7 @@ char kb_getchar(void) {
 void kb_readline(char *buf, int max, void (*echo)(char)) {
     int n = 0;
     for(;;) {
+        __asm__ volatile("hlt");
         char c = kb_getchar();
         if (c == 13) { buf[n]=0; if(echo) echo('\n'); return; }
         if (c == 8 && n > 0) {

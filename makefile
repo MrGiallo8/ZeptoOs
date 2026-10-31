@@ -2,7 +2,7 @@ AS = nasm
 LD = ld
 CC = gcc
 
-CFLAGS  = -m32 -ffreestanding -fno-pic -Wall -Wextra -O0 -Isrc/includes -std=gnu99
+CFLAGS  = -m32 -ffreestanding -fno-pic -Wall -Wextra -O3 -Isrc/includes -std=gnu99
 ASFLAGS = -f elf32
 LDFLAGS = -m elf_i386 -T linker.ld
 

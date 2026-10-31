@@ -89,11 +89,6 @@ void text_editor(char *filename_to_open) {
     int line_idx = 0;
     int col_idx = 0;
 
-	for(int i = 0; i < MAX_LINES; i++) {
-        editor_buffer[i][0] = '\0';
-    }
-    editor_line_count = 1;
-
 	while(1){
         set_cursor_position(cur_x, cur_y); pos_char = cur_y * 80 + cur_x;
 
@@ -108,8 +103,15 @@ void text_editor(char *filename_to_open) {
                 set_cursor_position(32, 13); pos_char = 11 * 80 + 32;
                 kb_readline(filename, 16, pputc);
 
-                write_file(filename, editor_buffer, editor_line_count); clear_screen();terminal_base(); 
-                return;
+				uint32_t tot_bytes=0;
+				for(int i=0; i< editor_line_count;i++){
+					tot_bytes += strleng(editor_buffer[i]);
+					if (i < editor_line_count - 1) tot_bytes += 1;
+				}
+                write_file(filename, (uint8_t*)editor_buffer, tot_bytes);
+                clear_screen(); 
+    			terminal_base();
+				return;
             }
             if (c == 'q' || c == 'Q') {
                 break;
@@ -227,7 +229,8 @@ void terminal_run(){
 			if(sec<10) {write("0");} write("%k%d ]\n\n",BIANCO,sec);
 		}
 		else if(strcmp_n(input, "editor", 6)== 0){
-			int *arg = input + 6;
+			char *arg = input + 6;
+			while (*arg == ' ') arg++; 
 			text_editor(arg);
 		}
 		else if(strcmp(input, "random64")==0){

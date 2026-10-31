@@ -27,6 +27,8 @@ unsigned int hexstr_to_int(char *str);
 void print_hex_byte(unsigned char byte);
 void hexdump (void *start, int n_bytes);
 
+void cpu_relax();
+
 #endif
 
 #ifndef STDBOOL_H

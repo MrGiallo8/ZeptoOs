@@ -288,3 +288,7 @@ void set_cursor_position(int x, int y) {
     outb(0x3D4, 0x0E);
     outb(0x3D5, (unsigned char)((position >> 8) & 0xFF));
 }
+
+void cpu_relax() {
+    __asm__ volatile("hlt");
+}
