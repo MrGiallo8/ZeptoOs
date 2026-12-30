@@ -57,7 +57,6 @@ static inline uint8_t kb_scan(void)   { while(!kb_ready()); return inb(KB_DATA);
 
 char kb_getchar(void) {
     for(;;) {
-        __asm__ volatile("hlt");
         uint8_t sc = kb_scan();
         switch(sc) {
             case 0x2A: case 0x36: kb_shift=1; continue;  
@@ -76,7 +75,6 @@ char kb_getchar(void) {
 void kb_readline(char *buf, int max, void (*echo)(char)) {
     int n = 0;
     for(;;) {
-        __asm__ volatile("hlt");
         char c = kb_getchar();
         if (c == 13) { buf[n]=0; if(echo) echo('\n'); return; }
         if (c == 8 && n > 0) {
