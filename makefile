@@ -16,6 +16,8 @@ OBJS = $(BUILD)/boot.o \
        $(BUILD)/shell.o \
        $(BUILD)/stdfuncs.o \
        $(BUILD)/games.o \
+	   $(BUILD)/home.o \
+	   $(BUILD)/apps.o \
        $(BUILD)/ata.o \
        $(BUILD)/fat12.o \
        $(BUILD)/fs.o 
@@ -70,6 +72,14 @@ $(BUILD)/shell.o: src/user/shell.c src/includes/shell.h
 $(BUILD)/games.o: src/user/games.c src/includes/games.h
 	$(CC) $(CFLAGS) -c src/user/games.c -o $@
 	@echo "> games.c compilato"
+
+$(BUILD)/home.o: src/user/home.c src/includes/home.h
+	$(CC) $(CFLAGS) -c src/user/home.c -o $@
+	@echo "> home.c compilato"
+
+$(BUILD)/apps.o: src/user/apps.c src/includes/apps.h
+	$(CC) $(CFLAGS) -c src/user/apps.c -o $@
+	@echo "> apps.c compilato"
 
 # Filesystem image incorporata
 $(BUILD)/fs.o: fs.img

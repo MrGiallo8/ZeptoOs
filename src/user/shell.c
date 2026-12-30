@@ -206,8 +206,7 @@ void terminal_run(){
 			write("\n\n");
 		}
 		else if(strcmp(input, "sysinfo")== 0){
-
-			write("%k [ OS ]       %kZeptoOS v0.3.0 alpha\n", GRIGIO_SCURO, BIANCO);
+			write("%k [ OS ]       %kZeptoOS Pivot [1.0.0]\n", GRIGIO_SCURO, BIANCO);
     		write("%k [ Mode ]     %kx86 (32-bit Protected Mode)\n", GRIGIO_SCURO, BIANCO);
     		write("%k [ Display ]  %kVGA Text Mode (80x25)\n", GRIGIO_SCURO, BIANCO);
     		write("%k [ Storage ]  %kFAT12 (fs.img)\n\n", GRIGIO_SCURO, BIANCO);
@@ -455,6 +454,7 @@ void terminal_run(){
 		else if(strcmp(input, "") == 0){
 			// Nulla
 		}
+		else if(strcmp(input, "quit")== 0) return;
 		else {
 			write("%kUnknown command: ",ROSSO);
 			write(input);

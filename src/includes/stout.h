@@ -60,4 +60,6 @@ void no_sound();
 
 void beep(uint32_t freq, uint32_t durata);
 
+void bordo_sfondo();
+
 #endif

@@ -6,9 +6,10 @@
 #include <ata.h>
 #include <shell.h>
 #include <games.h>
+#include <home.h>
 
 void kernel_main() {
     time_init();
     startOS();
-    terminal_run();
+    load_home();
 }

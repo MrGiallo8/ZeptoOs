@@ -19,7 +19,7 @@ static inline unsigned char inb(unsigned short port) {
 
 volatile char last_key = 0;
 
-char get_key(void) {
+char get_key_(void) {
     if (inb(0x64) & 0x01) {
         uint8_t scancode = inb(0x60);
 
@@ -34,27 +34,41 @@ char get_key(void) {
     return 0; 
 }
 
-void game_menu(){
+void draw_menu_games(int selected){
+    write("%k%b%g[1]%b%k   Number guesser", NERO, (selected == 1) ? BLU_CHIARO : BIANCO, 26, 4, NERO, BIANCO);
+    write("%k%b%g[2]%b%k   Snake",          NERO, (selected == 2) ? BLU_CHIARO : BIANCO, 26, 6, NERO, BIANCO);
+    write("%k%b%g[3]%b%k   Music Composer", NERO, (selected == 3) ? BLU_CHIARO : BIANCO, 26, 8, NERO, BIANCO);
+}
+
+void draw_game(int selected) {
     clear_screen();
-    bordo();
+    bordo_sfondo();
+    write("%k%g[0] Back", NERO, 0, 0);
+    write_center("[ Games ]", 0, BLU);
+    draw_menu_games(selected);
+}
 
-    write_center("ZEPTO GAMES!",3, BLU_CHIARO);write("\n");
-    write_center("0. Exit",6, BLU_CHIARO);
-    write_center("1. NUMBER_GUESSER",7, BLU_CHIARO);
-    write_center("2. SNAKE",8, BLU_CHIARO);
-    write_center("3. MUSIC COMPOSER",9, BLU_CHIARO);
+void game_menu(void) {
+    int selected = 0;
+    draw_game(selected);
 
-    char input[256];
-    while (1){
-        write("%g%k Games> ",3,12,BIANCO);
-        kb_readline(input, 256, pputc);
-        write("\n");
-        int int_input = str_to_int(input);
-        if(int_input == 1){ clear_screen(); number_guesser();return;}
-        else if(int_input == 0){return;}
-        else if(int_input == 2){clear_screen(); snake_game();return;}
-        else if(int_input == 3){clear_screen(); song_player(); return;}
-        else { write("%g%k No game found... ", 3, 12, ROSSO);}
+    while (1) {
+        char k = get_key();
+        if (k == '0') return;
+        if (k == '1')      { selected = 1; draw_menu_games(selected); }
+        else if (k == '2') { selected = 2; draw_menu_games(selected); }
+        else if (k == '3') { selected = 3; draw_menu_games(selected); }
+        else if (k == '\n') {
+            if (selected == 1) {
+                clear_screen();number_guesser();
+            } else if (selected == 2) {
+                clear_screen();snake_game();
+            } else if (selected == 3) {
+                clear_screen();song_player();
+            }
+            selected = 0;
+            draw_game(selected);
+        }
     }
 }
 
@@ -187,7 +201,7 @@ void snake_game(){
 
     while(1){
 
-        char key = get_key();
+        char key = get_key_();
 
         if ( key == 'w' && dir_y != 1) { dir_x = 0; dir_y= -1; }
         if ( key == 's' && dir_y != -1) { dir_x = 0; dir_y= 1; }

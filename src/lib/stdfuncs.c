@@ -275,6 +275,7 @@ void hexdump (void *start, int n_bytes){
 
 		if((i + 1) % 16== 0){
 			write("\n");
+			write("  ");
 		}
 	}
 }

@@ -162,23 +162,63 @@ void bordo() {
     write("%g", 79, 24); pputc(0xBC);
 }
 
+void bordo_sfondo() {
+    // alto a sinistra
+    write("%g%b ", 0, 0,BIANCO); 
+
+    
+    // superiore
+    for (int i = 1; i < 79; i++) {
+        write("%g%b ", i, 0,BIANCO);
+    }
+    
+    // alto a destra
+    write("%g%b ", 79, 0,BIANCO);
+
+    // bordi laterali
+    for (int i = 1; i < 24; i++) {
+        write("%g%b ", 0,  i,BIANCO); 
+        write("%g%b ", 79, i,BIANCO);
+    }
+
+    // basso a sinistra
+    write("%g%b ", 0, 24,BIANCO); 
+
+    // inferiore
+    for (int i = 1; i < 79; i++) {
+        write("%g%b ", i, 24,BIANCO); 
+    }
+
+    // basso a destra
+    write("%g%b ", 79, 24,BIANCO); 
+}
+
 //---------------- STARTING OS ----------------------------------
 
 void startOS (){
 	disable_cursor();
 	clear_screen();
-	bordo();
+	bordo_sfondo();write("%b",NERO);
 	write_center("#####  #####  ####   #####   ###          ###     ###", 2, BLU_CHIARO);
 	write_center("   #   #      #   #    #    #   #        #   #   #   ", 3, BLU_CHIARO);
 	write_center("  #    #####  ####     #    #   #        #   #    ## ", 4, BLU_CHIARO);
 	write_center(" #     #      #        #    #   #        #   #      #", 5, BLU_CHIARO);
 	write_center("####   #####  #        #     ###          ###    ### ", 6, BLU_CHIARO);
-	write_center("v0.3.0",  9, VERDE_CHIARO);
-	
-	write_center("Starting OS...",  16, BIANCO);
-	delay_s(1);
-	write_center("ZeptoOS ready!",  16, BIANCO);
+	write_center("PIVOT EDITION (1.0.0)",  9, VERDE_CHIARO);
+
+	write_center("Press \'z\' to start...", 12, BIANCO);
+
+	write("%g%kZepto Software Corporation (c)",49,23,GIALLO);
+	while (1) {
+		char k = get_key();
+		
+		if (k == 'z') {
+			break; 
+		}
+	}
 	delay_ms(500);
 	clear_screen();
 }
+
+ 
 

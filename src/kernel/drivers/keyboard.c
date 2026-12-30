@@ -86,6 +86,47 @@ void kb_readline(char *buf, int max, void (*echo)(char)) {
     }
 }
 
+void kb_readline_box(char *buf, int max, void (*echo)(char)) {
+    int n = 0;
+    for(;;) {
+        char c = kb_getchar();
+        if (c == 8 && n > 0) {
+            n--;
+            if(echo){ echo('\b'); echo(' '); echo('\b'); }
+            continue;
+        }
+        if (n < max-1) { buf[n++]=c; if(echo) echo(c); }
+    }
+}
+
 int kb_is_ctrl_pressed(void) {
     return kb_ctrl;
+}
+
+char get_key(void) {
+    if (inb(0x64) & 0x01) {
+        uint8_t scancode = inb(0x60);
+
+        switch (scancode) {
+            case 0x11: return 'w'; 
+            case 0x1F: return 's'; 
+            case 0x1E: return 'a'; 
+            case 0x20: return 'd'; 
+			case 0x2C: return 'z';
+            case 0x02: return '1';
+            case 0x03: return '2';
+            case 0x04: return '3';
+            case 0x05: return '4';
+            case 0x06: return '5';
+            case 0x07: return '6';
+            case 0x08: return '7';
+            case 0x09: return '8';
+            case 0x0A: return '9';
+            case 0x0B: return '0';
+            case 0x1C: return '\n';
+
+            default: return 0;
+        }
+    }
+    return 0; 
 }
