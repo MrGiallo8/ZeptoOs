@@ -116,87 +116,68 @@ void hexdump_app(){
 
 }
 
-void draw_tab_bar(int selected) {
-    int y_tab = 22;
-    int x = 2;
-
-    const char *labels[4] = {
-        "[1] Modulo %",
-        "[2] Shift L/R",
-        "[3] Bitwise",
-        "[4] Confronti"
-    };
-
-    for (int i = 1; i < 79; i++) {
-        write("%g%b ", i, y_tab, NERO);
-    }
-
-    for (int t = 0; t < 4; t++) {
-        int active = (selected == (t + 1));
-        int bg = active ? BLU_CHIARO : GRIGIO;
-        int fg = active ? NERO : BIANCO;
-
-        write("%b%g%k %s ", bg, x, y_tab, fg, labels[t]);
-
-        int len = 0;
-        while (labels[t][len] != '\0') len++;
-        x += len + 3;
-    }
-
-    for (int i = 1; i < 79; i++) {
-        write("%g%b ", i, y_tab - 1, NERO);
-    }
+void draw_menu_help(int selected){
+    write("%g%k%b [1] Modulo      ",3,1,NERO, (selected == 1) ? BLU_CHIARO : GRIGIO);
+    write("%g%k%b [2] Bitwise     ",20,1,NERO, (selected == 2) ? BLU_CHIARO : GRIGIO);
+    write("%g%k%b [3] BitShift    ",37,1,NERO, (selected == 3) ? BLU_CHIARO : GRIGIO);
+    write("%g%k%b [4] Comparison  %b",54,1,NERO, (selected == 4) ? BLU_CHIARO : GRIGIO, NERO);
 }
 
-void draw_calc_help(int selected) {
+void draw_calc_help_al(){
     clear_screen();
     bordo_sfondo();
     write("%k%g[0] Back", NERO, 0, 0);
-    write_center("[ Calculator - Help ]", 0, BLU);
+    write_center("[ Calculator - help]", 0, BLU);
+}
 
-    for (int i = 1; i < 79; i++) {
-        write("%g%b ", i, 2, GRIGIO);
+void draw_calc_help(){
+    draw_calc_help_al();
+
+    for(int i=2;i<77;i++){
+        write("%g%b ",i,1,GRIGIO);
     }
 
-    switch (selected) {
-        case 1:
-            write("%b%g%kScheda 1: Resto della divisione (%)", NERO, 4, 5, BLU_CHIARO);
-            write("%b%g%kSintassi:  a % b", NERO, 4, 7, BIANCO);
-            write("%b%g%kRestituisce il resto intero di a / b.", NERO, 4, 9, GRIGIO);
-            write("%b%g%kEsempio:  17 % 5  ->  2", NERO, 4, 11, VERDE);
-            write("%b%g%kNota:     se b == 0 restituisce Error.", NERO, 4, 13, ROSSO);
-            break;
+    int sel=0;
+    draw_menu_help(sel);
 
-        case 2:
-            write("%b%g%kScheda 2: Bit Shift (L / R)", NERO, 4, 5, BLU_CHIARO);
-            write("%b%g%kSintassi:  a L b   |   a R b", NERO, 4, 7, BIANCO);
-            write("%b%g%kL (<<): sposta a sinistra (equivale a * 2^b).", NERO, 4, 9, GRIGIO);
-            write("%b%g%kR (>>): sposta a destra (equivale a / 2^b).", NERO, 4, 10, GRIGIO);
-            write("%b%g%kEsempio:  3 L 2 -> 12   |   20 R 2 -> 5", NERO, 4, 12, VERDE);
-            break;
+    while(1){
+        char k = get_key();
 
-        case 3:
-            write("%b%g%kScheda 3: Operatori Bitwise (&, |, ^)", NERO, 4, 5, BLU_CHIARO);
-            write("%b%g%kSintassi:  a & b  |  a | b  |  a ^ b", NERO, 4, 7, BIANCO);
-            write("%b%g%k& AND: bit a 1 solo se entrambi sono 1.", NERO, 4, 9, GRIGIO);
-            write("%b%g%k| OR:  bit a 1 se almeno uno e' 1.", NERO, 4, 10, GRIGIO);
-            write("%b%g%k^ XOR: bit a 1 se i bit sono diversi.", NERO, 4, 11, GRIGIO);
-            write("%b%g%kEsempio:  6 ^ 3 -> 5  (110 ^ 011 = 101)", NERO, 4, 13, VERDE);
-            break;
+        if(k == '0') { clear_screen();return;}
+        if(k == '1') {
+            draw_calc_help_al();
+            sel=1;
+            draw_menu_help(sel);
+            write("%g%k%bModulo",3,3,VERDE,NERO);
 
-        case 4:
-            write("%b%g%kScheda 4: Confronti (<, >, =, !)", NERO, 4, 5, BLU_CHIARO);
-            write("%b%g%kSintassi:  a < b | a > b | a = b | a ! b", NERO, 4, 7, BIANCO);
-            write("%b%g%kRestituiscono True o False (non un numero).", NERO, 4, 9, GRIGIO);
-            write("%b%g%kEsempio:  10 ! 3 -> True   |   4 = 4 -> True", NERO, 4, 11, VERDE);
-            break;
-
-        default:
-            write("%b%g%kSeleziona una scheda con i tasti 1-4.", NERO, 4, 7, BIANCO);
-            break;
+            write("%g%k%bSyntax: a %% b  |  Remainder of integer division", 3, 5, BIANCO, NERO);
+            write("%g%k%bExample: 17 %% 5 -> 2  (Error if b == 0)", 3, 7, VERDE, NERO);
+        }
+        if(k == '2') {
+            draw_calc_help_al();
+            sel=2;
+            draw_menu_help(sel);
+            write("%g%k%bBitwise",3,3,VERDE,NERO);
+            write("%g%k%bSyntax: a & b | a | b | a ^ b  |  Bitwise logic", 3, 5, BIANCO, NERO);
+            write("%g%k%b& AND  | OR  ^ XOR (1 if different)  |  6 ^ 3 -> 5", 3, 7, VERDE, NERO);
+        }
+        if(k == '3') {
+            draw_calc_help_al();
+            sel=3;
+            draw_menu_help(sel);
+            write("%g%k%bBitShift",3,3,VERDE,NERO);
+            write("%g%k%bSyntax: a L b | a R b  |  L: *2^b  R: /2^b", 3, 5, BIANCO, NERO);
+            write("%g%k%bExample: 3 L 2 -> 12  |  20 R 2 -> 5", 3, 7, VERDE, NERO);
+        }
+        if(k == '4') {
+            draw_calc_help_al();
+            sel=4;
+            draw_menu_help(sel);
+            write("%g%k%bComparison",3,3,VERDE,NERO);
+            write("%g%k%bSyntax: a < b | a > b | a = b | a ! b", 3, 5, BIANCO, NERO);
+            write("%g%k%bReturns True or False (not a number)", 3, 7, VERDE, NERO);
+        }
     }
-
-    draw_tab_bar(selected);
 }
 
 void calculator_app(){
@@ -229,6 +210,14 @@ void calculator_app(){
         else if(strcmp(input, "help")==0) {
             int x=0;
             draw_calc_help(x);
+            clear_screen();
+            bordo_sfondo();
+            write("%k%g[quit] Back", NERO, 0, 0);
+            write_center("[ Calculator ]", 0, BLU);
+
+            for(int i=2;i<77;i++){
+                write("%g%b ",i,5,BLU_CHIARO);
+            }
             continue;
         }
 
